@@ -22,6 +22,7 @@ public class Client {
         JTextField cl;
         JButton saveBtn;
         JButton usersBtn;
+        JButton privateBtn;
         Gui (JFrame f){
             f.setLayout(new BorderLayout());
             serv = new JTextArea(20,10);
@@ -31,16 +32,34 @@ public class Client {
             cl = new JTextField(30);
             saveBtn = new JButton("Save Chat");
             usersBtn = new JButton("Users");
+            privateBtn = new JButton("Private Msg");
             JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
             topPanel.add(saveBtn);
             topPanel.add(usersBtn);
+            topPanel.add(privateBtn);
             f.add("Center",new JScrollPane(serv));
             f.add("South",cl);
             f.add("North",topPanel);
             cl.addActionListener(new SrvL());
             saveBtn.addActionListener(new SaveL());
             usersBtn.addActionListener(new UsersL());
+            privateBtn.addActionListener(new PrivateL());
             (new Rcv()).start();
+        }
+        class PrivateL implements ActionListener{
+            public void actionPerformed(ActionEvent e){
+                String recipient = JOptionPane.showInputDialog("Enter recipient username");
+                if(recipient == null) return;
+                recipient = recipient.trim();
+                if(recipient.length() == 0) return;
+
+                String msg = JOptionPane.showInputDialog("Enter private message");
+                if(msg == null) return;
+                msg = msg.trim();
+                if(msg.length() == 0) return;
+
+                out.println("/pm " + recipient + " " + msg);
+            }
         }
         class UsersL implements ActionListener{
             public void actionPerformed(ActionEvent e){

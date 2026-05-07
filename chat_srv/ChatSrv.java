@@ -45,6 +45,17 @@ class Clients{
         }
         return users.toString();
     }
+    public synchronized boolean sendPrivate(String recipient, String msg){
+        Iterator<Client> itr = cl.iterator();
+        while(itr.hasNext()) {
+            Client c = itr.next();
+            if(c.name.equals(recipient)) {
+                c.pw.println(msg);
+                return true;
+            }
+        }
+        return false;
+    }
 
 }
 //...............................................................
@@ -83,6 +94,19 @@ class ServeOneClient implements Runnable {
                 if (str.equals("END")) break;
                 if (str.equals("/users")) {
                     out.println("Connected users: " + clt.usersList());
+                    continue;
+                }
+                if (str.startsWith("/pm ")) {
+                    String[] parts = str.split(" ", 3);
+                    if(parts.length < 3 || parts[1].length() == 0 || parts[2].length() == 0) {
+                        out.println("Usage: /pm <user> <message>");
+                        continue;
+                    }
+                    String recipient = parts[1];
+                    String message = parts[2];
+                    boolean delivered = clt.sendPrivate(recipient, "(private) " + cl.name + ": " + message);
+                    if(delivered) out.println("(private to " + recipient + ") " + message);
+                    else out.println("User not found: " + recipient);
                     continue;
                 }
                 System.out.println(str);
