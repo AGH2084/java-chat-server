@@ -3,6 +3,7 @@ package chat_srv;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import java.util.concurrent.*;
 
 class Client{
     String name;
@@ -36,7 +37,7 @@ class Clients{
 
 }
 //...............................................................
-class ServeOneClient extends Thread {
+class ServeOneClient implements Runnable {
     private Socket socket;
     private BufferedReader in;
     private PrintWriter out;
@@ -61,7 +62,6 @@ class ServeOneClient extends Thread {
             // will close it.
             String name = in.readLine();      // reading the client name
             clt.addC(cl=new Client(name,out));
-            start();    // Calls run()
     }
     public void run() {
         System.out.println("join a new client "+ cl.name+ " - total number "+ clt.nCl());
@@ -88,8 +88,10 @@ class ServeOneClient extends Thread {
 //................................................................................
 public class ChatSrv {
     static final int PORT = 9393;      //server port
+    static final int THREAD_POOL_SIZE = 20;
     public static void main(String[] args) throws IOException {
         ServerSocket s = null;
+        ExecutorService pool = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
         try{
             s = new ServerSocket(PORT);
         }
@@ -104,14 +106,17 @@ public class ChatSrv {
                 // Blocks until a connection occurs:
                 Socket socket = s.accept();
                 try {
-                    new ServeOneClient(socket,clt);
+                    pool.execute(new ServeOneClient(socket,clt));
                 } catch(IOException e) {
                     // If it fails, close the socket,
                     // otherwise the thread will close it:
                     socket.close();
+                } catch(RejectedExecutionException e) {
+                    socket.close();
                 }
             }
         } finally {
+            pool.shutdown();
             s.close();
         }
     }
