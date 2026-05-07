@@ -5,6 +5,7 @@ import java.awt.*;
 import java.io.*;
 import java.awt.event.*;
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class Client {
     BufferedReader in;
@@ -19,6 +20,7 @@ public class Client {
     class Gui{
         JTextArea serv;
         JTextField cl;
+        JButton saveBtn;
         Gui (JFrame f){
             f.setLayout(new BorderLayout());
             serv = new JTextArea(20,10);
@@ -26,10 +28,35 @@ public class Client {
             serv.setBackground(new Color(230,230,230));
             serv.setFont(new Font("SANS_SERIF", Font.BOLD, 14));
             cl = new JTextField(30);
+            saveBtn = new JButton("Save Chat");
             f.add("Center",new JScrollPane(serv));
             f.add("South",cl);
+            f.add("North",saveBtn);
             cl.addActionListener(new SrvL());
+            saveBtn.addActionListener(new SaveL());
             (new Rcv()).start();
+        }
+        class SaveL implements ActionListener{
+            public void actionPerformed(ActionEvent e){
+                JFileChooser chooser = new JFileChooser();
+                chooser.setDialogTitle("Save chat transcript");
+                chooser.setFileFilter(new FileNameExtensionFilter("Text Files (*.txt)", "txt"));
+                int res = chooser.showSaveDialog(null);
+                if(res != JFileChooser.APPROVE_OPTION) return;
+
+                File file = chooser.getSelectedFile();
+                if(!file.getName().toLowerCase().endsWith(".txt")) {
+                    file = new File(file.getAbsolutePath() + ".txt");
+                }
+
+                try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+                    writer.write(serv.getText());
+                    JOptionPane.showMessageDialog(null, "Chat saved to: " + file.getAbsolutePath());
+                }
+                catch (IOException ex){
+                    JOptionPane.showMessageDialog(null, "Could not save chat: " + ex.getMessage());
+                }
+            }
         }
         class SrvL implements ActionListener{
             public void actionPerformed(ActionEvent e){
