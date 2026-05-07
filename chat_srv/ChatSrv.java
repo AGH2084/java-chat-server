@@ -34,6 +34,17 @@ class Clients{
     public synchronized int nCl(){
         return cl.size();
     }
+    public synchronized String usersList(){
+        if(cl.size() == 0) return "(none)";
+        StringBuilder users = new StringBuilder();
+        Iterator<Client> itr = cl.iterator();
+        while(itr.hasNext()) {
+            Client c = itr.next();
+            users.append(c.name);
+            if(itr.hasNext()) users.append(", ");
+        }
+        return users.toString();
+    }
 
 }
 //...............................................................
@@ -70,6 +81,10 @@ class ServeOneClient implements Runnable {
             while (true) {
                 String str = in.readLine();
                 if (str.equals("END")) break;
+                if (str.equals("/users")) {
+                    out.println("Connected users: " + clt.usersList());
+                    continue;
+                }
                 System.out.println(str);
                 clt.sendC(str);
             }

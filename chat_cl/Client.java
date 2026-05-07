@@ -21,6 +21,7 @@ public class Client {
         JTextArea serv;
         JTextField cl;
         JButton saveBtn;
+        JButton usersBtn;
         Gui (JFrame f){
             f.setLayout(new BorderLayout());
             serv = new JTextArea(20,10);
@@ -29,12 +30,22 @@ public class Client {
             serv.setFont(new Font("SANS_SERIF", Font.BOLD, 14));
             cl = new JTextField(30);
             saveBtn = new JButton("Save Chat");
+            usersBtn = new JButton("Users");
+            JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            topPanel.add(saveBtn);
+            topPanel.add(usersBtn);
             f.add("Center",new JScrollPane(serv));
             f.add("South",cl);
-            f.add("North",saveBtn);
+            f.add("North",topPanel);
             cl.addActionListener(new SrvL());
             saveBtn.addActionListener(new SaveL());
+            usersBtn.addActionListener(new UsersL());
             (new Rcv()).start();
+        }
+        class UsersL implements ActionListener{
+            public void actionPerformed(ActionEvent e){
+                out.println("/users");
+            }
         }
         class SaveL implements ActionListener{
             public void actionPerformed(ActionEvent e){
