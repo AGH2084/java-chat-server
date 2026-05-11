@@ -130,35 +130,47 @@ public class Client {
         }
     }
     public void init(){
-        try{
-            do{
-                name = JOptionPane.showInputDialog("Please enter your name");
-            } while((name == null)|| (name.length()==0));
-            String server = null;
-            InetAddress addr = InetAddress.getByName(server);
-            System.out.println("addr = " + addr);
-            socket = new Socket(addr, 9393);    
-            System.out.println("socket = " + socket);
-            in =  new BufferedReader(
-                    new InputStreamReader(socket.getInputStream()));
-            // Output is automatically flushed
-            // by PrintWriter:
-            out = new PrintWriter(new BufferedWriter(
-                    new OutputStreamWriter(socket.getOutputStream())),true);  
-            out.println(name);     // sending client's name to the server
-        }
-        catch (java.net.ConnectException ce) {
-            System.out.println("no server running - closing the client");
-            System.exit (4);
-        }
-         catch (Exception e){
-            System.out.println("exception: "+e);
-            System.out.println("closing...");
+        for(;;) {
             try{
-                socket.close();
-            }catch (Exception e2){
-                System.out.println("no server running");
-                System.exit(5);
+                do{
+                    name = JOptionPane.showInputDialog("Please enter your name");
+                } while((name == null)|| (name.length()==0));
+                String server = null;
+                InetAddress addr = InetAddress.getByName(server);
+                System.out.println("addr = " + addr);
+                socket = new Socket(addr, 9393);
+                System.out.println("socket = " + socket);
+                in =  new BufferedReader(
+                        new InputStreamReader(socket.getInputStream()));
+                // Output is automatically flushed
+                // by PrintWriter:
+                out = new PrintWriter(new BufferedWriter(
+                        new OutputStreamWriter(socket.getOutputStream())),true);
+                out.println(name);     // sending client's name to the server
+                String status = in.readLine();
+                if("USERNAME_OK".equals(status)) return;
+
+                JOptionPane.showMessageDialog(null, "Username is already taken. Please choose another one.");
+                try{
+                    socket.close();
+                }
+                catch (Exception expt){
+                    System.out.println(expt);
+                }
+            }
+            catch (java.net.ConnectException ce) {
+                System.out.println("no server running - closing the client");
+                System.exit (4);
+            }
+             catch (Exception e){
+                System.out.println("exception: "+e);
+                System.out.println("closing...");
+                try{
+                    socket.close();
+                }catch (Exception e2){
+                    System.out.println("no server running");
+                    System.exit(5);
+                }
             }
         }
     }

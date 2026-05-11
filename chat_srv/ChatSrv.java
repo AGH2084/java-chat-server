@@ -18,6 +18,16 @@ class Clients{
     public Clients(){
         cl = new ArrayList<Client>(10);
     }
+    public synchronized Client addUniqueClient(String name, PrintWriter out){
+        Iterator<Client> itr = cl.iterator();
+        while(itr.hasNext()) {
+            Client c = itr.next();
+            if(c.name.equalsIgnoreCase(name)) return null;
+        }
+        Client c = new Client(name, out);
+        cl.add(c);
+        return c;
+    }
     public synchronized void addC(Client c){
         cl.add(c);
     }
@@ -83,7 +93,18 @@ class ServeOneClient implements Runnable {
             // closing the socket. Otherwise the thread
             // will close it.
             String name = in.readLine();      // reading the client name
-            clt.addC(cl=new Client(name,out));
+            if(name == null) throw new IOException("No username received");
+            name = name.trim();
+            if(name.length() == 0) {
+                out.println("USERNAME_TAKEN");
+                throw new IOException("Empty username");
+            }
+            cl = clt.addUniqueClient(name, out);
+            if(cl == null) {
+                out.println("USERNAME_TAKEN");
+                throw new IOException("Username already taken");
+            }
+            out.println("USERNAME_OK");
     }
     public void run() {
         System.out.println("join a new client "+ cl.name+ " - total number "+ clt.nCl());
