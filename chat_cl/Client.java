@@ -52,6 +52,10 @@ public class Client {
                 if(recipient == null) return;
                 recipient = recipient.trim();
                 if(recipient.length() == 0) return;
+                if(recipient.equalsIgnoreCase(name)) {
+                    JOptionPane.showMessageDialog(null, "You cannot send a private message to yourself.");
+                    return;
+                }
 
                 String msg = JOptionPane.showInputDialog("Enter private message");
                 if(msg == null) return;

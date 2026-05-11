@@ -125,6 +125,10 @@ class ServeOneClient implements Runnable {
                     }
                     String recipient = parts[1];
                     String message = parts[2];
+                    if(recipient.equalsIgnoreCase(cl.name)) {
+                        out.println("You cannot send private messages to yourself.");
+                        continue;
+                    }
                     boolean delivered = clt.sendPrivate(recipient, "(private) " + cl.name + ": " + message);
                     if(delivered) out.println("(private to " + recipient + ") " + message);
                     else out.println("User not found: " + recipient);
